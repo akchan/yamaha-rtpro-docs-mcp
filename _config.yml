@@ -1,5 +1,8 @@
 # GitHub Pages の設定。README をトップページとして公開する。
 lang: ja
+# Google Search Console の所有権の確認。削除すると確認が無効になる。
+webmaster_verifications:
+  google: xHl5Gh-ERHyOW8FWyvysTArJmlQTB62cC3muAp6rTAo
 plugins:
   - jekyll-sitemap
 exclude:

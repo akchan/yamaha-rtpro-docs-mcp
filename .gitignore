@@ -2,3 +2,5 @@
 CONTEXT.md
 docs/adr/**
 
+__pycache__/
+.pytest_cache/

@@ -1,49 +1,97 @@
-# yamaha-network-docs
+# yamaha-rtpro-docs-mcp
 
-ヤマハネットワーク機器（RTX/NVR/vRX ルーター、SWX スイッチ、WLX 無線AP）の
-YAMAHA のコマンドリファレンスと設定例集を、出典URL付きで参照・引用するための Claude Code スキルです。
+ヤマハネットワーク機器（RTX/NVR/vRX ルーター、SWX スイッチ、WLX 無線AP）の資料を、
+AI アシスタントから出典URL付きで検索・参照するための MCP サーバーと Claude Code スキルです。
 
-コマンドの書式・初期値・適用モデルの確認、設定例の検索、config の読み書き・レビューに使えます。
+コマンドの書式・初期値・適用モデルの確認、機能の動作の調査、config の読み書き・レビューに使えます。
 
 ## できること
 
-- YAMAHA のコマンドリファレンスや技術資料、全文PDFから正確な情報を取得
-- ルーター / スイッチ / 無線AP に応じて適切なページを選択
-- 設定例集（`network.yamaha.com/setting`）から使用機種に合うサンプル config を提示
-- 回答に出典URL を併記
+- コマンドリファレンス、ルーターの技術資料、IP フィルタの FAQ を横断検索
+- コマンド名や config の 1 行（`ip lan1 secure filter in 100` など）から、該当するリファレンスのページを取得
+- 機種名からリファレンスを選び、適用モデルに記載があるかを照合
+- 設定例集（`network.yamaha.com/setting`）の参照手順をスキルとして提供
+
+| ツール | 内容 |
+|---|---|
+| `search_docs(query, model, source, limit)` | 横断検索。題名、URL、該当箇所を返す |
+| `get_doc(doc, model, section, part)` | 本文を返す。`doc` は URL、題名、コマンド名、config の 1 行 |
+| `clear_cache()` | PC に保存したページをすべて削除する |
+
+## 必要なもの
+
+[uv](https://docs.astral.sh/uv/)。Python と依存パッケージは uv が用意します。
 
 ## インストール
 
-Claude Code 上で次を実行します。
+### Claude Code
 
 ```
-/plugin marketplace add akchan/yamaha-network-docs
-/plugin install yamaha-network-docs
+/plugin marketplace add akchan/yamaha-rtpro-docs-mcp
+/plugin install yamaha-rtpro-docs-mcp
 ```
 
-インストール後、「ヤマハ」「RTX」「SWX」「WLX」「RTpro」「コマンドリファレンス」「設定例」
-などの語が会話に出ると、スキルが自動的に参照されます。
+以前の `yamaha-network-docs` を使っている場合は、先に `/plugin uninstall yamaha-network-docs` を実行してください。
 
-> Web 取得を行うため、Claude Code 側で WebFetch / WebSearch 系ツールが使える環境が必要です。
+### その他の MCP クライアント
+
+リポジトリを clone し、stdio サーバーとして登録します。
+
+```json
+{
+  "mcpServers": {
+    "rtpro": {
+      "command": "uv",
+      "args": ["run", "--no-config", "--quiet", "--script", "/path/to/yamaha-rtpro-docs-mcp/server/yamaha_rtpro_docs_mcp.py"]
+    }
+  }
+}
+```
+
+## 動作
+
+資料は同梱していません。利用者の PC が `www.rtpro.yamaha.co.jp` からページを 1 件ずつ取得し、`~/.cache/yamaha-rtpro-docs-mcp/` に保存します。
+
+- 検索時に取得するのは索引と目次だけです。本文は、AI アシスタントが参照したページだけを取得します。
+- 検索対象はコマンド名と題名です。本文は取得済みのページだけが検索対象になります。
+- 題名が一致する技術資料や FAQ がないときは、題名の一覧を返し、AI アシスタントが関係する資料を選びます。
+- 保存したページの期限は 1 日です。期限が切れたページは、次に使うときに取得し直します。取得できなければ、警告を付けて保存済みのページを表示します。
+- 返答には `cache` の行が付きます。`hit` は保存済みのページ、`miss` は今回取得したページ、`stale` は取得に失敗して期限切れのページで代用したことを表します。取得日時も添えます。
+- `clear_cache` で、保存したページをすべて削除できます。
+- 作業中のフォルダにある `uv.toml` などで依存パッケージの取得元を変えられないよう、uv は `--no-config` を付けて起動します。取得元を変えるときは、環境変数 `UV_DEFAULT_INDEX` を使います。
+- 保存先は環境変数 `YAMAHA_RTPRO_DOCS_CACHE_DIR` で変更できます。
+
+次の資料は未対応です。
+
+- IP フィルタ以外の FAQ、スイッチと無線AP の技術資料の検索
+- PDF だけが公開されている機種（RTX1200、RTX810 など）のコマンドリファレンス
+
+## 開発
+
+```
+uv run --no-project --with pytest --with 'mcp>=2.4,<3' pytest tests
+```
 
 ## アップデート
 
 ```
-/plugin marketplace update yamaha-network-docs
+/plugin marketplace update yamaha-rtpro-docs-mcp
 /reload-plugins
 ```
 
 ## アンインストール
 
 ```
-/plugin uninstall yamaha-network-docs
+/plugin uninstall yamaha-rtpro-docs-mcp
 ```
 
 ## ライセンス
 
 [MIT](./LICENSE) © 2026 akchan
 
+ライセンスの対象はこのリポジトリのコードです。取得した資料の著作権はヤマハ株式会社などの権利者にあります。
+
 ## 免責
 
-本スキルはヤマハ株式会社が提供・承認するものではなく、有志が作成した第三者ツールです。
+本ツールはヤマハ株式会社が提供・承認するものではなく、有志が作成した第三者ツールです。
 同社とは無関係であり、参照先の YAMAHA ドキュメントの内容・可用性について保証しません。実機への適用前に必ず YAMAHA のドキュメントと適用モデルをご確認ください。

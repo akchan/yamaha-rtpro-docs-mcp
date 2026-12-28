@@ -42,7 +42,7 @@ AI アシスタントから出典URL付きで検索・参照するための MCP 
   "mcpServers": {
     "rtpro": {
       "command": "uv",
-      "args": ["run", "--quiet", "--script", "/path/to/yamaha-rtpro-docs-mcp/server/yamaha_rtpro_docs_mcp.py"]
+      "args": ["run", "--no-config", "--quiet", "--script", "/path/to/yamaha-rtpro-docs-mcp/server/yamaha_rtpro_docs_mcp.py"]
     }
   }
 }
@@ -58,6 +58,7 @@ AI アシスタントから出典URL付きで検索・参照するための MCP 
 - 保存したページの期限は 1 日です。期限が切れたページは、次に使うときに取得し直します。取得できなければ、警告を付けて保存済みのページを表示します。
 - 返答には `cache` の行が付きます。`hit` は保存済みのページ、`miss` は今回取得したページ、`stale` は取得に失敗して期限切れのページで代用したことを表します。取得日時も添えます。
 - `clear_cache` で、保存したページをすべて削除できます。
+- 作業中のフォルダにある `uv.toml` などで依存パッケージの取得元を変えられないよう、uv は `--no-config` を付けて起動します。取得元を変えるときは、環境変数 `UV_DEFAULT_INDEX` を使います。
 - 保存先は環境変数 `YAMAHA_RTPRO_DOCS_CACHE_DIR` で変更できます。
 
 次の資料は未対応です。

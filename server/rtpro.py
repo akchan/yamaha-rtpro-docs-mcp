@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import gzip
+import io
 import math
 import os
 import re
@@ -353,7 +354,8 @@ def canonical(url: str) -> str:
     if u.scheme not in ("http", "https") or u.hostname != HOST or u.port or u.username:
         raise DocsError(f"取得できるのは {ROOT}/ の資料だけです: {url}")
     path = urlsplit(urljoin(ROOT, u.path)).path
-    if "%2e" in path.lower() or not path.startswith(ALLOWED_PREFIXES):
+    # RTpro の資料のパスに % は使われていない。符号化した ../ などで対象外のパスへ移れないよう、すべて拒否する。
+    if "%" in path or not path.startswith(ALLOWED_PREFIXES):
         raise DocsError(f"対象外のパスです: {path}（対象: {', '.join(ALLOWED_PREFIXES)}）")
     if path.endswith("/"):
         path += "index.html"
@@ -367,6 +369,15 @@ class _Redirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, canonical(newurl))
 
 
+def gunzip(data: bytes, url: str) -> bytes:
+    """上限を超える分は展開しない。途中で切れたデータは EOFError になる。"""
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as f:
+        out = f.read(MAX_BYTES + 1)
+    if len(out) > MAX_BYTES:
+        raise DocsError(f"ページが大きすぎます: {url}")
+    return out
+
+
 def http_get(url: str) -> tuple[bytes, str]:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})
     with urllib.request.build_opener(_Redirect).open(req, timeout=TIMEOUT) as r:
@@ -374,7 +385,7 @@ def http_get(url: str) -> tuple[bytes, str]:
         if len(data) > MAX_BYTES:
             raise DocsError(f"ページが大きすぎます: {url}")
         if r.headers.get("Content-Encoding") == "gzip":
-            data = gzip.decompress(data)
+            data = gunzip(data, url)
         return data, r.headers.get("Content-Type", "")
 
 

@@ -29,6 +29,7 @@
       "command": "uv",
       "args": [
         "run",
+        "--no-config",
         "--quiet",
         "--script",
         "${CLAUDE_PLUGIN_ROOT}/server/yamaha_rtpro_docs_mcp.py"

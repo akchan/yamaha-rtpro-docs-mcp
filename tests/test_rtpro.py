@@ -3,6 +3,7 @@
 実行: uv run --no-project --with pytest --with 'mcp>=2.4,<3' pytest tests
 """
 
+import gzip
 import sys
 import urllib.error
 from pathlib import Path
@@ -114,6 +115,9 @@ def test_parse_keeps_diagram_table_and_list():
         "https://www.rtpro.yamaha.co.jp/cgi-bin/x.html",
         "https://www.rtpro.yamaha.co.jp/RT/docs/../../cgi-bin/x.html",
         "https://www.rtpro.yamaha.co.jp/RT/docs/%2e%2e/%2e%2e/cgi-bin/x.html",
+        "https://www.rtpro.yamaha.co.jp/RT/docs/..%2f..%2fcgi-bin/x.html",
+        "https://www.rtpro.yamaha.co.jp/RT/docs/..%5c..%5ccgi-bin/x.html",
+        "https://www.rtpro.yamaha.co.jp/RT/docs/%252e%252e/%252e%252e/cgi-bin/x.html",
         "https://www.rtpro.yamaha.co.jp@example.com/RT/docs/a.html",
         "https://www.rtpro.yamaha.co.jp/RT/manual/rt-common/Cmdref_HTML_Archive.zip",
     ],
@@ -121,6 +125,15 @@ def test_parse_keeps_diagram_table_and_list():
 def test_canonical_rejects(url):
     with pytest.raises(DocsError):
         canonical(url)
+
+
+def test_gunzip_is_bounded(monkeypatch):
+    monkeypatch.setattr(rtpro, "MAX_BYTES", 1000)
+    assert rtpro.gunzip(gzip.compress(b"a" * 1000), "u") == b"a" * 1000
+    with pytest.raises(DocsError):
+        rtpro.gunzip(gzip.compress(b"a" * 1001), "u")
+    with pytest.raises(EOFError):
+        rtpro.gunzip(gzip.compress(b"abc" * 100)[:-10], "u")
 
 
 def test_canonical_normalizes():

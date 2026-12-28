@@ -1,0 +1,10 @@
+# GitHub Pages の設定。README をトップページとして公開する。
+lang: ja
+plugins:
+  - jekyll-sitemap
+exclude:
+  - docs/
+  - server/
+  - skills/
+  - tests/
+  - CONTEXT.md

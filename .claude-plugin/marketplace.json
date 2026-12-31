@@ -4,13 +4,13 @@
   "owner": {
     "name": "akchan"
   },
-  "description": "ヤマハネットワーク機器（RTX/NVR/vRX・SWX・WLX）の資料を参照する MCP サーバーとスキルを配布する単一プラグイン・マーケットプレイス。",
+  "description": "ヤマハネットワーク機器（RTX/NVR/vRX・SWX・WLX）の資料を参照する MCP サーバーを配布する単一プラグイン・マーケットプレイス。",
   "plugins": [
     {
       "name": "yamaha-rtpro-docs-mcp",
       "source": "./",
-      "version": "0.3.0",
-      "description": "YAMAHA のコマンドリファレンス、技術資料、FAQ を出典URL付きで検索・参照する MCP サーバーとスキル。"
+      "version": "0.4.0",
+      "description": "YAMAHA のコマンドリファレンス、技術資料、FAQ を出典URL付きで検索・参照する MCP サーバー。"
     }
   ]
 }

@@ -7,7 +7,9 @@ plugins:
   - jekyll-sitemap
 exclude:
   - docs/
-  - server/
-  - skills/
+  - src/
   - tests/
   - CONTEXT.md
+  - pyproject.toml
+  - uv.lock
+  - dist/

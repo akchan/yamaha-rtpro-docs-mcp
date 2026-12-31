@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
   "name": "yamaha-rtpro-docs-mcp",
-  "version": "0.3.0",
-  "description": "ヤマハネットワーク機器（RTX/NVR/vRX ルーター、SWX スイッチ、WLX 無線AP）のコマンドリファレンス、技術資料、FAQ を RTpro から検索・参照する MCP サーバーとスキル。",
+  "version": "0.4.0",
+  "description": "ヤマハネットワーク機器（RTX/NVR/vRX ルーター、SWX スイッチ、WLX 無線AP）のコマンドリファレンス、技術資料、FAQ を RTpro から検索・参照する MCP サーバー。",
   "author": {
     "name": "akchan"
   },
@@ -26,13 +26,13 @@
   ],
   "mcpServers": {
     "rtpro": {
-      "command": "uv",
+      "command": "uvx",
       "args": [
-        "run",
         "--no-config",
         "--quiet",
-        "--script",
-        "${CLAUDE_PLUGIN_ROOT}/server/yamaha_rtpro_docs_mcp.py"
+        "--from",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "yamaha-rtpro-docs-mcp"
       ]
     }
   }

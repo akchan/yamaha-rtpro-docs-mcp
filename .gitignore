@@ -4,3 +4,5 @@ docs/adr/**
 
 __pycache__/
 .pytest_cache/
+.venv/
+dist/

@@ -1,19 +1,20 @@
 """通信なしのテスト。HTML は構造だけを模した架空の内容で、ヤマハの文書は含まない。
 
-実行: uv run --no-project --with pytest --with 'mcp>=2.4,<3' pytest tests
+実行: uv run --isolated pytest
 """
 
 import gzip
-import sys
+import json
+import tomllib
 import urllib.error
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "server"))
+from yamaha_rtpro_docs_mcp import rtpro, server
+from yamaha_rtpro_docs_mcp.rtpro import DocsError, Library, Store, canonical, decode, model_listed, norm, norm_command, parse
 
-import rtpro  # noqa: E402
-from rtpro import DocsError, Library, Store, canonical, decode, model_listed, norm, norm_command, parse  # noqa: E402
+ROOT = Path(__file__).parent.parent
 
 M = "https://www.rtpro.yamaha.co.jp/RT/manual/rt-common/"
 D = "https://www.rtpro.yamaha.co.jp/RT/docs/"
@@ -231,7 +232,6 @@ def test_cache_lifetime_is_one_day(lib, web, monkeypatch):
 
 
 def test_cache_flag(lib, web, monkeypatch):
-    server = pytest.importorskip("yamaha_rtpro_docs_mcp")
     monkeypatch.setattr(server, "library", lambda: lib)
     url = M + "ip/ip_filter.html"
     first = server.search_docs("ip filter")
@@ -279,7 +279,6 @@ def test_truncation_note_at_max_limit(lib, monkeypatch):
 
 
 def test_clear_cache(lib, web, monkeypatch):
-    server = pytest.importorskip("yamaha_rtpro_docs_mcp")
     monkeypatch.setattr(server, "library", lambda: lib)
     url = M + "ip/ip_filter.html"
     lib.store.get(url)
@@ -301,7 +300,6 @@ def test_command_name_with_japanese_word(lib):
 
 
 def test_split_parts_keeps_lines_and_fences():
-    server = pytest.importorskip("yamaha_rtpro_docs_mcp")
     text = "説明\n```\n" + "\n".join(f"| {i:03} |" for i in range(100)) + "\n```\n終わり"
     parts = server.split_parts(text, 200)
     assert len(parts) > 2
@@ -310,7 +308,6 @@ def test_split_parts_keeps_lines_and_fences():
 
 
 def test_tools(lib, monkeypatch):
-    server = pytest.importorskip("yamaha_rtpro_docs_mcp")
     monkeypatch.setattr(server, "library", lambda: lib)
     assert "## 技術資料" in server.search_docs("ip filter")
     out = server.get_doc("ip filter 100 pass *", "RTX1300")
@@ -323,3 +320,10 @@ def test_tools(lib, monkeypatch):
     assert "題名: ip filterのestablishedとは" in server.get_doc(F + "est.html")
     assert "関連ページ" in server.get_doc(F + "est.html")
     assert server.get_doc("https://example.com/a.html").startswith("エラー")
+
+
+def test_versions_match():
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+    assert plugin["version"] == market["plugins"][0]["version"] == version
